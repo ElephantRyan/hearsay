@@ -3,7 +3,8 @@ use hearsay.absclient;
 
 // Rebuilds the index of every local book library from ABS, a page of 250 at a
 // time (about five calls for 1,100 books). On any failure the old index is
-// kept: nothing is cleared until every page has arrived.
+// kept: nothing is cleared until every page has arrived, and the clear and the
+// saves are one transaction, so a reader sees the old index or the new one.
 activity indexLibrary() -> Result<IndexSummary, absclient.AbsFault> {
     libraries = filter(library in fetchLibraryList()?): library.mediaType == "book";
     books: List<catalog.Book> = [];
@@ -12,35 +13,34 @@ activity indexLibrary() -> Result<IndexSummary, absclient.AbsFault> {
         more: bool = true;
         while (more) {
             found = fetchLibraryPage(library.id, page, 250)?;
-            for (book in found.books) {
-                books = append(books, book);
-            }
-
+            books = books.concat(found.books);
             page = page + 1;
             more = found.books.length() > 0 && page * 250 < found.total;
         }
     }
 
     now = Clock.now();
-    clearIndex();
     withAsin: int = 0;
     withIsbn: int = 0;
-    for (book in books) {
-        keys = keysOf(book.asin, book.isbn, book.title, book.authors);
-        saveIndexEntry(
-            IndexEntry(
-                itemId: book.itemId,
-                libraryId: book.libraryId,
-                asin: keys.asin,
-                isbn: keys.isbn,
-                titleKey: keys.titleKey
-            ),
-            now
-        );
-        if (keys.asin != None) {
-            withAsin = withAsin + 1;
-        } else if (keys.isbn != None) {
-            withIsbn = withIsbn + 1;
+    transaction Database {
+        clearIndex();
+        for (book in books) {
+            keys = keysOf(book.asin, book.isbn, book.title, book.authors);
+            saveIndexEntry(
+                IndexEntry(
+                    itemId: book.itemId,
+                    libraryId: book.libraryId,
+                    asin: keys.asin,
+                    isbn: keys.isbn,
+                    titleKey: keys.titleKey
+                ),
+                now
+            );
+            if (keys.asin != None) {
+                withAsin = withAsin + 1;
+            } else if (keys.isbn != None) {
+                withIsbn = withIsbn + 1;
+            }
         }
     }
 

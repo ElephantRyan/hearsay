@@ -50,8 +50,7 @@ function serve(settings: AdminSettings) {
     http.put("/api/admin/settings", async ({ request }) => {
       const body = (await request.json()) as Record<string, unknown>;
       sent.push({ method: "PUT", path: "/admin/settings", body });
-      // As the real server answers: the request that saves reads the settings from before it.
-      const before = current;
+      // As the real server answers: with the settings as they now stand.
       current = {
         ...current,
         ...(typeof body.absUrl === "string"
@@ -61,13 +60,12 @@ function serve(settings: AdminSettings) {
           ? { serverName: { value: body.serverName, source: "saved" } }
           : {}),
       };
-      return HttpResponse.json(before);
+      return HttpResponse.json(current);
     }),
     http.delete("/api/admin/settings/:name", ({ params }) => {
       sent.push({ method: "DELETE", path: `/admin/settings/${params.name}` });
-      const before = current;
       current = { ...current, absUrl: { value: "https://from-env.test", source: "environment" } };
-      return HttpResponse.json(before);
+      return HttpResponse.json(current);
     }),
     http.post("/api/sync", ({ request }) => {
       const dryRun = new URL(request.url).searchParams.get("dryRun");

@@ -1,4 +1,5 @@
 use fiig.http;
+use fiig.http.syntax;
 
 // A sent request as another server answers it. A login in front of it either
 // redirects or answers with its page, never Hearsay's JSON, so either is a
@@ -11,7 +12,7 @@ conversion peerReply(sent: Result<http.Reply, http.HttpError>) -> Result<http.Re
                 return Err(PeerError.LoginPage);
             }
 
-            if (isPage(http.headerValue(reply.headers, "content-type"))) {
+            if (isPage(syntax.headerValue(reply.headers, "content-type"))) {
                 return Err(PeerError.LoginPage);
             }
 

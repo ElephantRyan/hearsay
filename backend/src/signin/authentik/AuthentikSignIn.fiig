@@ -10,22 +10,25 @@ use hearsay.absclient as client;
 use hearsay.absclient.members;
 use hearsay.accounts;
 use fiig.http;
+use hearsay.signin.authentik.codeFlow;
 use fiig.http.HttpClient;
 
 capability AuthentikSignIn provides accounts.SignIn {
     gateway beginUrl(oidc: accounts.OidcSettings, state: string, codeVerifier: string)
             -> Result<string, accounts.SignInError>
             requires HttpClient {
-        found = oidcReply(HttpClient.send(oidcGet(discoveryUrl(oidc.issuer), "")))?;
+        found = oidcReply(
+            HttpClient.send(codeFlow.oidcGet(codeFlow.discoveryUrl(oidc.issuer), ""))
+        )?;
         endpoints: OidcDiscovery = mapErr(e in json.decode(found.body)):
                 unreadable("discovery document")?;
         return Ok(
-            authorizeUrl(
+            codeFlow.authorizeUrl(
                 endpoints.authorizationEndpoint,
                 oidc.clientId,
                 oidc.redirectUri,
                 state,
-                pkceChallenge(codeVerifier)
+                codeFlow.pkceChallenge(codeVerifier)
             )
         );
     }
@@ -39,12 +42,14 @@ capability AuthentikSignIn provides accounts.SignIn {
             ),
             accounts.SignInAttempt.AuthorizationCode(code, codeVerifier) -> {
                 oidc = oidcOf(server)?;
-                found = oidcReply(HttpClient.send(oidcGet(discoveryUrl(oidc.issuer), "")))?;
+                found = oidcReply(
+                    HttpClient.send(codeFlow.oidcGet(codeFlow.discoveryUrl(oidc.issuer), ""))
+                )?;
                 endpoints: OidcDiscovery = mapErr(e in json.decode(found.body)):
                         unreadable("discovery document")?;
                 exchanged = oidcReply(
                     HttpClient.send(
-                        tokenRequest(
+                        codeFlow.tokenRequest(
                             endpoints.tokenEndpoint,
                             code,
                             codeVerifier,
@@ -57,7 +62,9 @@ capability AuthentikSignIn provides accounts.SignIn {
                 token: OidcTokenReply = mapErr(e in json.decode(exchanged.body)):
                         unreadable("token reply")?;
                 profile = oidcReply(
-                    HttpClient.send(oidcGet(endpoints.userinfoEndpoint, token.accessToken))
+                    HttpClient.send(
+                        codeFlow.oidcGet(endpoints.userinfoEndpoint, token.accessToken)
+                    )
                 )?;
                 info: OidcUserInfo = mapErr(e in json.decode(profile.body)):
                         unreadable("user info")?;
@@ -81,7 +88,9 @@ capability AuthentikSignIn provides accounts.SignIn {
     // screen's check before anyone signs in with it.
     gateway discover(oidc: accounts.OidcSettings) -> Result<int, accounts.SignInError>
             requires HttpClient {
-        found = oidcReply(HttpClient.send(oidcGet(discoveryUrl(oidc.issuer), "")))?;
+        found = oidcReply(
+            HttpClient.send(codeFlow.oidcGet(codeFlow.discoveryUrl(oidc.issuer), ""))
+        )?;
         endpoints: OidcDiscovery = mapErr(e in json.decode(found.body)):
                 unreadable("discovery document")?;
         return Ok(found.status);

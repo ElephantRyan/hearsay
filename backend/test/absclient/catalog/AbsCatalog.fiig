@@ -1,6 +1,7 @@
 use hearsay.absclient;
 use hearsay.settings.Abs;
 use fiig.http;
+use fiig.http.syntax;
 use fiig.http.HttpClient;
 use hearsay.settings;
 use hearsay.settings.AbsService;
@@ -19,7 +20,7 @@ test absBrowseReadsLibrariesPagesAndSearchHits {
 
     fake HttpClient {
         gateway send(request: http.Request) -> Result<http.Reply, http.HttpError> {
-            expect http.headerValue(request.headers, "authorization") == "Bearer svc";
+            expect syntax.headerValue(request.headers, "authorization") == "Bearer svc";
             expect request.method == http.Method.Get;
             if (request.url == "https://abs.test/api/libraries") {
                 return Ok(
@@ -225,7 +226,7 @@ test absBatchLooksUpManyBooksInOneCall {
         gateway send(request: http.Request) -> Result<http.Reply, http.HttpError> {
             expect request.method == http.Method.Post;
             expect request.url == "https://abs.test/api/items/batch/get";
-            expect http.headerValue(request.headers, "authorization") == "Bearer svc";
+            expect syntax.headerValue(request.headers, "authorization") == "Bearer svc";
             expect request.body == "{\"libraryItemIds\":[\"b-1\",\"gone\",\"b-2\"]}".utf8();
             return Ok(
                 http.Reply(

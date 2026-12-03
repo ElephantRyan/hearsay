@@ -1,5 +1,6 @@
 use hearsay.absclient;
 use fiig.http;
+use fiig.http.syntax;
 use fiig.http.HttpClient;
 use hearsay.settings.Abs;
 use hearsay.settings.AbsService;
@@ -37,7 +38,7 @@ test absMeSendsTheToken {
 
     fake HttpClient {
         gateway send(request: http.Request) -> Result<http.Reply, http.HttpError> {
-            expect http.headerValue(request.headers, "authorization") == "Bearer tok-1";
+            expect syntax.headerValue(request.headers, "authorization") == "Bearer tok-1";
             return Ok(
                 http.Reply(
                     status: 200,

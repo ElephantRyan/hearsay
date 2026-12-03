@@ -314,21 +314,11 @@ function refreshAfterSettingsChange(queryClient: ReturnType<typeof useQueryClien
   });
 }
 
-/**
- * The settings as they stand after a change. Asked for in a request of its own: the request that
- * saves reads the settings as they were when it began (fiig ADR 0140 §3), so its answer shows the
- * values from before the change.
- */
-async function settingsAfterChange() {
-  return unwrap(await api.GET("/admin/settings"));
-}
-
 export function useSaveSettings() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (change: SettingsChange) => {
-      unwrap(await api.PUT("/admin/settings", { body: change }));
-      return settingsAfterChange();
+      return unwrap(await api.PUT("/admin/settings", { body: change }));
     },
     onSuccess: async (settings) => {
       queryClient.setQueryData(keys.adminSettings, settings);
@@ -342,8 +332,7 @@ export function useResetSetting() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (name: SettingName) => {
-      unwrap(await api.DELETE("/admin/settings/{name}", { params: { path: { name } } }));
-      return settingsAfterChange();
+      return unwrap(await api.DELETE("/admin/settings/{name}", { params: { path: { name } } }));
     },
     onSuccess: async (settings) => {
       queryClient.setQueryData(keys.adminSettings, settings);

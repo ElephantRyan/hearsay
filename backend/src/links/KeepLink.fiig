@@ -1,3 +1,5 @@
+use hearsay.links.secrets;
+
 // Keeps a checked offer's server and the key to call it with, and answers with
 // this server's name and the key it will accept from it.
 activity keepLink(offer: LinkOffer, name: string) -> Result<LinkAcceptance, FederationError> {
@@ -15,7 +17,7 @@ activity keepLink(offer: LinkOffer, name: string) -> Result<LinkAcceptance, Fede
             linkedBy: "invite"
         ),
         offer.key,
-        keyHash(keyIn)
+        secrets.hash(keyIn)
     );
     return Ok(LinkAcceptance(name: name, key: keyIn));
 }

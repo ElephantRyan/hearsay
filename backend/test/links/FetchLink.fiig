@@ -3,6 +3,7 @@ use hearsay.absclient.catalog;
 use hearsay.absclient.catalog.AbsCatalog;
 use hearsay.accounts;
 use fiig.http;
+use fiig.http.syntax;
 use fiig.http.HttpClient;
 use hearsay.settings;
 use hearsay.settings.Abs;
@@ -102,7 +103,7 @@ test aFetchMatchesEachBookAndReplacesWhatWasHeld {
             }
 
             expect request.url == "https://family.test/api/federation/recommendations";
-            expect http.headerValue(request.headers, "authorization") == "Bearer ${"k".padRight(43, "k")}";
+            expect syntax.headerValue(request.headers, "authorization") == "Bearer ${"k".padRight(43, "k")}";
             if (calls(HttpClient.send) == 2) {
                 return Ok(
                     http.Reply(

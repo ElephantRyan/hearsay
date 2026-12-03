@@ -1,0 +1,7 @@
+use hearsay.links.secrets;
+
+// How a person on this server is named to linked servers: stable, and not
+// their ABS user id.
+rule personIdOf(userId: string) -> string {
+    return secrets.hash("person:${userId}");
+}

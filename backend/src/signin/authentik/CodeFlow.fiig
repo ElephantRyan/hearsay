@@ -1,0 +1,100 @@
+use fiig.http;
+use fiig.http.syntax;
+
+// OIDC's authorization code flow with PKCE: finding the provider's endpoints,
+// and the requests made to them.
+formulas codeFlow {
+    // Where the browser goes to sign in. state ties the callback to this
+    // browser; the challenge ties the code to the verifier only we hold.
+    formula authorizeUrl(
+        endpoint: string,
+        clientId: string,
+        redirectUri: string,
+        state: string,
+        challenge: string)
+            -> string {
+        query = queryOf(
+            [
+                http.Header(name: "response_type", value: "code"),
+                http.Header(name: "client_id", value: clientId),
+                http.Header(name: "redirect_uri", value: redirectUri),
+                http.Header(name: "scope", value: "openid email profile"),
+                http.Header(name: "state", value: state),
+                http.Header(name: "code_challenge", value: challenge),
+                http.Header(name: "code_challenge_method", value: "S256")
+            ]
+        );
+        return "${endpoint}?${query}";
+    }
+
+    // Trades the code and its verifier for tokens.
+    formula tokenRequest(
+        endpoint: string,
+        code: string,
+        verifier: string,
+        redirectUri: string,
+        clientId: string,
+        clientSecret: string)
+            -> http.Request {
+        return http.Request(
+            method: http.Method.Post,
+            url: endpoint,
+            headers: [
+                http.Header(name: "Content-Type", value: "application/x-www-form-urlencoded"),
+                http.Header(name: "Accept", value: "application/json")
+            ],
+            body: syntax.formEncode(
+                [
+                    http.Header(name: "grant_type", value: "authorization_code"),
+                    http.Header(name: "code", value: code),
+                    http.Header(name: "redirect_uri", value: redirectUri),
+                    http.Header(name: "client_id", value: clientId),
+                    http.Header(name: "client_secret", value: clientSecret),
+                    http.Header(name: "code_verifier", value: verifier)
+                ]
+            ),
+            timeoutMillis: 10000
+        );
+    }
+
+    // Where an issuer publishes its endpoints.
+    formula discoveryUrl(issuer: string) -> string {
+        return "${issuer.removeSuffix("/")}/.well-known/openid-configuration";
+    }
+
+    // RFC 7636 S256: BASE64URL(SHA256(verifier)), no padding.
+    formula pkceChallenge(verifier: string) -> string {
+        return crypto.sha256(verifier.utf8()).toBase64Url();
+    }
+
+    // A GET to the identity provider; token is "" for the discovery document.
+    formula oidcGet(url: string, token: string) -> http.Request {
+        if (token == "") {
+            return http.Request(
+                method: http.Method.Get,
+                url: url,
+                headers: [http.Header(name: "Accept", value: "application/json")],
+                timeoutMillis: 10000
+            );
+        }
+
+        return http.Request(
+            method: http.Method.Get,
+            url: url,
+            headers: [
+                http.Header(name: "Accept", value: "application/json"),
+                http.Header(name: "Authorization", value: "Bearer ${token}")
+            ],
+            timeoutMillis: 10000
+        );
+    }
+}
+
+private {
+    queryOf(fields: List<http.Header>) -> string {
+        return match (syntax.formEncode(fields).utf8()) {
+            None -> "",
+            text -> text
+        }
+    }
+}

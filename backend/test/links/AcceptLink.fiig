@@ -1,3 +1,4 @@
+use hearsay.links.secrets;
 use hearsay.absclient as client;
 use hearsay.absclient.catalog;
 use hearsay.absclient.catalog.AbsCatalog;
@@ -152,7 +153,7 @@ test anInviteLinksOnceAndItsKeyIdentifiesTheServer {
 test anExpiredInviteIsRefused {
     secret = newKey();
     now = Clock.now();
-    saveInvite(keyHash(secret), now, now - 24 * 60 * 60 * 1000, "a1");
+    saveInvite(secrets.hash(secret), now, now - 24 * 60 * 60 * 1000, "a1");
     expect acceptLink(LinkOffer(secret: secret, name: "Alex", address: "https://alex.test", key: newKey())) is Err(FederationError.BadInvite);
 }
 
@@ -163,7 +164,7 @@ test aBadOfferStillSpendsTheInvite {
 
     secret = newKey();
     now = Clock.now();
-    saveInvite(keyHash(secret), now + 60 * 1000, now, "a1");
+    saveInvite(secrets.hash(secret), now + 60 * 1000, now, "a1");
     expect acceptLink(LinkOffer(secret: secret, name: "Alex", address: "ftp://alex.test", key: newKey())) is Err(FederationError.Invalid(field, _));
     expect field == "address";
     expect acceptLink(LinkOffer(secret: secret, name: "Alex", address: "https://alex.test", key: newKey())) is Err(FederationError.BadInvite);

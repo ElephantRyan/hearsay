@@ -1,3 +1,4 @@
+use hearsay.sessions.tokens;
 use hearsay.absclient as client;
 use hearsay.accounts;
 
@@ -13,7 +14,7 @@ test aCookieIsASessionOnlyWhileItIsLive {
     expect found == identity;
     expect signedIn(None) is Err(IdentityError.NotSignedIn);
     expect signedIn("not-a-token") is Err(IdentityError.NotSignedIn);
-    saveSession(tokenHash("old"), identity, 1);
+    saveSession(tokens.hash("old"), identity, 1);
     expect signedIn("old") is Err(IdentityError.NotSignedIn);
     expect logOut(session.token) == 1;
     expect signedIn(session.token) is Err(IdentityError.NotSignedIn);

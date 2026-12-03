@@ -4,7 +4,7 @@ use hearsay.series.SeriesRatings;
 activity sharedSeriesList() -> List<SharedSeries> {
     return map(row in SeriesRatings.shared()):
             SharedSeries(
-                personId: keyHash("person:${row.userId}"),
+                personId: personIdOf(row.userId),
                 username: row.username,
                 seriesName: row.seriesName,
                 authors: row.authors,

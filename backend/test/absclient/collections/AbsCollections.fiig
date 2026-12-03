@@ -1,6 +1,7 @@
 use hearsay.absclient;
 use hearsay.settings.Abs;
 use fiig.http;
+use fiig.http.syntax;
 use fiig.http.HttpClient;
 use hearsay.settings;
 use hearsay.settings.AbsService;
@@ -52,7 +53,7 @@ test absCollectionWritesSendExactlyWhatTheyShould {
 
     fake HttpClient {
         gateway send(request: http.Request) -> Result<http.Reply, http.HttpError> {
-            expect http.headerValue(request.headers, "authorization") == "Bearer svc";
+            expect syntax.headerValue(request.headers, "authorization") == "Bearer svc";
             sentText: string = match (request.body) {
                 None -> "",
                 sent -> sent.utf8() ?? ""
@@ -70,7 +71,7 @@ test absCollectionWritesSendExactlyWhatTheyShould {
                 );
             }
 
-            expect http.headerValue(request.headers, "content-type") == "application/json";
+            expect syntax.headerValue(request.headers, "content-type") == "application/json";
             if (request.url == "https://abs.test/api/collections/col-1/batch/add") {
                 expect request.method == http.Method.Post;
                 expect sentText == "{\"books\":[\"b-1\"]}";

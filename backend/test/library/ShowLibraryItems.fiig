@@ -26,23 +26,7 @@ test browseListsSearchesAndMarksMyScores {
             expect libraryId == "lib-1";
             expect page == 2;
             expect size == 24;
-            // Each order and scope adds its own amount to the total, so a test can
-            // see which reached ABS.
-            byOrder = match (order) {
-                catalog.BookOrder.TitleAscending -> 1117,
-                catalog.BookOrder.TitleDescending -> 1,
-                catalog.BookOrder.AuthorAscending -> 2,
-                catalog.BookOrder.AuthorDescending -> 4,
-                catalog.BookOrder.SeriesOrder -> 8
-            }
-
-            byScope = match (scope) {
-                catalog.BookScope.All -> 0,
-                catalog.BookScope.Author(id) -> 100,
-                catalog.BookScope.Series(id) -> 1000
-            }
-
-            total = byOrder + byScope;
+            total = totalFor(order, scope);
             return Ok(
                 catalog.BookPage(
                     total: total,
@@ -150,4 +134,26 @@ test browseListsSearchesAndMarksMyScores {
     expect showLibraryItems(annId, "gone", 2, None, None, None, None, None) is Err(LibraryError.LibraryNotFound);
     expect showLibraryItems(annId, "lib-1", -1, None, None, None, None, None) is Err(LibraryError.Invalid(field, reason));
     expect field == "page";
+}
+
+private {
+    // Each order and scope adds its own amount to the total, so a test can see
+    // which reached ABS.
+    totalFor(order: catalog.BookOrder, scope: catalog.BookScope) -> int {
+        byOrder = match (order) {
+            catalog.BookOrder.TitleAscending -> 1117,
+            catalog.BookOrder.TitleDescending -> 1,
+            catalog.BookOrder.AuthorAscending -> 2,
+            catalog.BookOrder.AuthorDescending -> 4,
+            catalog.BookOrder.SeriesOrder -> 8
+        }
+
+        byScope = match (scope) {
+            catalog.BookScope.All -> 0,
+            catalog.BookScope.Author(id) -> 100,
+            catalog.BookScope.Series(id) -> 1000
+        }
+
+        return byOrder + byScope;
+    }
 }

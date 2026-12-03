@@ -108,7 +108,7 @@ test aLinkedServerSeesOnlyRecommendationsWithTheirBookKeys {
     shared = shareRecommendations(caller);
     expect shared.length() == 2;
     dune = filter(rating in shared): rating.title == "Dune";
-    expect dune.first() == SharedRating(personId: keyHash("person:u1"), username: "ann", asin: "B0DUNE", isbn: None, title: "Dune", authors: "Frank Herbert", score: 9, note: "great", updatedAt: dune.first().updatedAt);
+    expect dune.first() == SharedRating(personId: personIdOf("u1"), username: "ann", asin: "B0DUNE", isbn: None, title: "Dune", authors: "Frank Herbert", score: 9, note: "great", updatedAt: dune.first().updatedAt);
     expect dune.first().personId != "u1";
     old = filter(rating in shared): rating.title == "Book old";
     expect old.first().asin == "B0OLD";

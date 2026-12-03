@@ -4,7 +4,7 @@ use hearsay.ratings.rated.RatedBooks;
 activity sharedRatings() -> List<SharedRating> {
     return map(row in RatedBooks.shared()):
             SharedRating(
-                personId: keyHash("person:${row.userId}"),
+                personId: personIdOf(row.userId),
                 username: row.username,
                 asin: row.asin,
                 isbn: row.isbn,

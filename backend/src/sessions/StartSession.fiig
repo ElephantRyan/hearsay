@@ -1,3 +1,4 @@
+use hearsay.sessions.tokens;
 // Opens a session for a proven identity: a fresh 256-bit token (ADR 0068),
 // stored hashed, handed back once to become the cookie.
 use hearsay.accounts;
@@ -5,6 +6,6 @@ use hearsay.accounts;
 activity startSession(identity: accounts.Identity) -> Session {
     token = Random.bytes(count: 32).toBase64Url();
     maxAge = SessionConfig.sessionMaxAge;
-    saveSession(tokenHash(token), identity, Clock.now() + maxAge * 1000);
+    saveSession(tokens.hash(token), identity, Clock.now() + maxAge * 1000);
     return Session(token: token, identity: identity, maxAge: maxAge);
 }

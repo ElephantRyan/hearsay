@@ -1,7 +1,8 @@
 // Fetches every cached book from ABS again, 50 to a call, and saves what it
 // says now: title, authors, ASIN, ISBN and series. A book ABS no longer has
 // keeps its copy. Says how many were refreshed. The calls go four at a time
-// (fiig ADR 0148); the saves follow one by one, as SQLite takes one writer.
+// (the app's concurrency default, fiig ADR 0149); the saves follow one by one,
+// as SQLite takes one writer.
 activity refreshBooks() -> Result<int, BookError> {
     ids = booksToRefresh();
     chunks: List<List<string>> = [];
@@ -16,7 +17,7 @@ activity refreshBooks() -> Result<int, BookError> {
         start = end;
     }
 
-    fetched = concurrent(chunk in chunks, limit: 4): fetchBooks(chunk);
+    fetched = concurrent(chunk in chunks): fetchBooks(chunk);
     now = Clock.now();
     refreshed: int = 0;
     for (_, outcome in fetched) {

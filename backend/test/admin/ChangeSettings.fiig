@@ -25,6 +25,7 @@ test anAdminSavesSettingsOverTheEnvironmentAndCanGoBack {
     root = adminOf("r1", "owner", client.AbsUserType.Root);
     before = showSettings(root);
     expect before.absUrl == settings.SettingValue(value: "https://env.test", source: "environment");
+    expect Settings.source("abs.url") == SettingSource.Deployment;
     expect before.serviceToken == settings.SettingValue(value: None, source: "environment");
     expect before.serverName == settings.SettingValue(value: None, source: "unset");
     expect settings.absUrl() == "https://env.test";
@@ -56,6 +57,8 @@ test anAdminSavesSettingsAndCanForgetThem {
     expect before.absUrl == settings.SettingValue(value: None, source: "unset");
     expect before.serviceToken == settings.SettingValue(value: None, source: "unset");
     expect before.mirrorEnabled == settings.SettingValue(value: "false", source: "environment");
+    // The screen shows a default as the environment's; underneath they differ.
+    expect Settings.source("sync.mirrorEnabled") == SettingSource.Default;
     expect before.serverName == settings.SettingValue(value: None, source: "unset");
     expect settings.checkAbsSetUp() is Err(settings.SettingsError.NoAbsUrl);
     change = settings.SettingsChange(
