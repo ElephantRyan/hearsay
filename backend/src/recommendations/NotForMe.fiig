@@ -1,0 +1,6 @@
+// What one person said is not for them, to leave out of their view of others'
+// recommendations: the books, and the series (with every book in them).
+model NotForMe {
+    itemIds: List<string>;
+    seriesIds: List<string>;
+}

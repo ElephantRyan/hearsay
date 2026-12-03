@@ -76,7 +76,14 @@ describe("a recommended series", () => {
 
     await waitFor(() =>
       expect(sent).toEqual([
-        { seriesId: "dcc", score: 9, note: "", recommended: true, noteShared: false },
+        {
+          seriesId: "dcc",
+          score: 9,
+          note: "",
+          recommended: true,
+          noteShared: false,
+          notForMe: false,
+        },
       ]),
     );
   });
@@ -116,6 +123,7 @@ describe("a recommended series", () => {
             createdAt: 1,
             updatedAt: 1,
             noteShared: true,
+            notForMe: false,
           },
         ]),
       ),

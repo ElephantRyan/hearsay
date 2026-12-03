@@ -1,0 +1,80 @@
+use hearsay.absclient as client;
+use hearsay.absclient.catalog;
+use hearsay.absclient.catalog.AbsCatalog;
+use hearsay.accounts;
+use hearsay.ratings;
+use hearsay.ratings.rated.RatedBooks;
+use hearsay.recommendations;
+use hearsay.series;
+use hearsay.series.SeriesRatings;
+
+// A book or series marked not for me leaves my view of others'
+// recommendations, and nobody else sees the mark.
+test notForMeHidesWhatIDeclined {
+    fake AbsCatalog {
+        gateway itemAsService(itemId: string) -> Result<catalog.Book, client.AbsError> {
+            return Ok(
+                catalog.Book(
+                    itemId: itemId,
+                    libraryId: "lib-1",
+                    title: "Title of ${itemId}",
+                    authors: "A"
+                )
+            );
+        }
+
+        gateway itemsAsService(itemIds: List<string>)
+                -> Result<List<catalog.Book>, client.AbsError> {
+            return Ok(
+                map(id in itemIds):
+                        catalog.Book(
+                            itemId: id,
+                            libraryId: "lib-1",
+                            title: "T",
+                            authors: "A",
+                            series: []
+                        )
+            );
+        }
+
+        gateway seriesAsService(seriesId: string)
+                -> Result<catalog.CatalogSeries, client.AbsError> {
+            return Ok(
+                catalog.CatalogSeries(
+                    seriesId: "dcc",
+                    libraryId: "lib-1",
+                    name: "Dungeon Crawler Carl",
+                    authors: "Matt Dinniman",
+                    bookIds: ["dcc-1", "dcc-2"]
+                )
+            );
+        }
+    }
+
+    ann = accounts.Identity(userId: "u1", username: "ann", userType: client.AbsUserType.User);
+    bob = accounts.Identity(userId: "u2", username: "bob", userType: client.AbsUserType.User);
+    // Ann recommends two books and a series.
+    expect ratings.putRating(ann, "dune", ratings.RatingInput(score: 9, note: None, recommended: true)) is Ok(_);
+    expect ratings.putRating(ann, "emma", ratings.RatingInput(score: 7, note: None, recommended: true)) is Ok(_);
+    expect series.putSeriesRating(ann, "dcc", ratings.RatingInput(score: 10, note: None, recommended: true)) is Ok(_);
+    // Bob passes on one book and the series.
+    expect ratings.putRating(bob, "emma", ratings.RatingInput(score: None, note: "not my thing", recommended: false, notForMe: true, noteShared: true)) is Ok(saved);
+    expect saved.notForMe;
+    expect series.putSeriesRating(bob, "dcc", ratings.RatingInput(score: None, note: None, recommended: false, notForMe: true)) is Ok(_);
+    bobSees = map(b in recommendations.listRecommendations(bob, None, None, None)): b.seriesId ?? b.itemId;
+    expect bobSees == ["dune"];
+    annSees = map(b in recommendations.listRecommendations(ann, None, None, None)): b.seriesId ?? b.itemId;
+    expect annSees.length() == 3;
+    expect (map(r in recommendations.listPicksOf(bob, "u1")): r.itemId) == ["dune"];
+    expect series.listSeriesPicksOf(bob, "u1").length() == 0;
+    expect series.listSeriesPicksOf(ann, "u1").length() == 1;
+    // Bob sees his own mark; Ann sees his shared note, never the mark.
+    expect (filter(r in RatedBooks.visibleFor("emma", "u2")): r.userId == "u2").first().notForMe;
+    annView = filter(r in RatedBooks.visibleFor("emma", "u1")): r.userId == "u2";
+    expect annView.first().note == "not my thing";
+    expect !annView.first().notForMe;
+    expect (filter(r in SeriesRatings.visibleFor("dcc", "u1")): r.userId == "u2").length() == 0;
+    // Scoring it later takes the mark away.
+    expect ratings.putRating(bob, "emma", ratings.RatingInput(score: 6, note: None, recommended: false)) is Ok(rescored);
+    expect !rescored.notForMe;
+}

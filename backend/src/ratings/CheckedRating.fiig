@@ -7,4 +7,5 @@ model CheckedRating {
     note: string;
     noteShared: bool;
     recommended: bool;
+    notForMe: bool;
 }

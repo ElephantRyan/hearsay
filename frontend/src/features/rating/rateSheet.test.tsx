@@ -87,6 +87,7 @@ describe("the rating sheet", () => {
         note: "Start with book two",
         recommended: false,
         noteShared: false,
+        notForMe: false,
       },
     ]);
   });
@@ -126,6 +127,7 @@ describe("the rating sheet", () => {
         note: "Loved the ending",
         recommended: true,
         noteShared: true,
+        notForMe: false,
       },
     ]);
   });
@@ -167,7 +169,14 @@ describe("the rating sheet", () => {
     await userEvent.click(within(sheet).getByRole("button", { name: "Update rating" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(sent).toEqual([
-      { itemId: book.itemId, score: null, note: "", recommended: true, noteShared: false },
+      {
+        itemId: book.itemId,
+        score: null,
+        note: "",
+        recommended: true,
+        noteShared: false,
+        notForMe: false,
+      },
     ]);
   });
 
@@ -190,7 +199,14 @@ describe("the rating sheet", () => {
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(sent).toEqual([
-      { itemId: book.itemId, score: 8, note: "", recommended: false, noteShared: false },
+      {
+        itemId: book.itemId,
+        score: 8,
+        note: "",
+        recommended: false,
+        noteShared: false,
+        notForMe: false,
+      },
     ]);
   });
 
@@ -255,5 +271,47 @@ describe("the rating sheet", () => {
     await userEvent.click(within(sheet).getByRole("button", { name: "Close" }));
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("marks a book not for me from its page, keeping the note written there", async () => {
+    const sent: unknown[] = [];
+    server.use(
+      signedIn,
+      itemAnswer(),
+      http.put("/api/ratings/:itemId", async ({ request, params }) => {
+        sent.push({ itemId: params.itemId, ...((await request.json()) as object) });
+        return HttpResponse.json({});
+      }),
+    );
+    mount(`/items/${book.itemId}`);
+
+    await userEvent.type(await screen.findByLabelText(/note/i), "Stopped at chapter 3");
+    await userEvent.click(screen.getByRole("button", { name: "Not for me" }));
+
+    await waitFor(() =>
+      expect(sent).toEqual([
+        {
+          itemId: book.itemId,
+          score: null,
+          note: "Stopped at chapter 3",
+          recommended: false,
+          noteShared: false,
+          notForMe: true,
+        },
+      ]),
+    );
+  });
+
+  it("says when I marked a book not for me", async () => {
+    server.use(
+      signedIn,
+      itemAnswer({ ...mine(8, "", false), score: null, notForMe: true } as unknown as ReturnType<
+        typeof mine
+      >),
+    );
+    mount(`/items/${book.itemId}`);
+
+    expect(await screen.findByText(/You marked this book not for you/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Not for me" })).not.toBeInTheDocument();
   });
 });

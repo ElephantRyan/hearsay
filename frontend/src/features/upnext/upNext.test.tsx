@@ -150,7 +150,7 @@ describe("the Up next list", () => {
     );
     expect(await screen.findByText("Nothing up next")).toBeInTheDocument();
     expect(sent).toEqual([
-      { rate: "it-2", score: 9, note: "", recommended: false, noteShared: false },
+      { rate: "it-2", score: 9, note: "", recommended: false, noteShared: false, notForMe: false },
       { remove: "it-2" },
       { remove: "it-1" },
       { remove: "it-3" },

@@ -63,6 +63,7 @@ export function SeriesPanel({ seriesId, onDone }: { seriesId: string; onDone?: (
               note: mine.note,
               recommended: mine.recommended,
               noteShared: mine.noteShared,
+              notForMe: mine.notForMe,
             }
           }
         />

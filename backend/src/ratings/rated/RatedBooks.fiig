@@ -16,7 +16,7 @@ capability RatedBooks {
     // a note only when its writer shared it.
     gateway recommended() -> List<RatingRow> requires Database idempotent {
         return Database.queryMany(
-            "SELECT user_id, username, item_id, library_id, title, authors, score, CASE WHEN note_shared = 1 THEN note ELSE '' END AS note, recommended, created_at, updated_at, via, matched_by, note_shared FROM rating_row WHERE recommended = 1"
+            "SELECT user_id, username, item_id, library_id, title, authors, score, CASE WHEN note_shared = 1 THEN note ELSE '' END AS note, recommended, created_at, updated_at, via, matched_by, note_shared, not_for_me FROM rating_row WHERE recommended = 1"
         );
     }
 
@@ -34,7 +34,8 @@ capability RatedBooks {
             requires Database
             idempotent {
         return Database.queryMany(
-            "SELECT user_id, username, item_id, library_id, title, authors, CASE WHEN recommended = 1 OR user_id = ? THEN score ELSE NULL END AS score, CASE WHEN note_shared = 1 OR user_id = ? THEN note ELSE '' END AS note, recommended, created_at, updated_at, via, matched_by, note_shared FROM rating_row WHERE item_id = ? AND (recommended = 1 OR user_id = ? OR (note_shared = 1 AND note <> '')) ORDER BY updated_at DESC",
+            "SELECT user_id, username, item_id, library_id, title, authors, CASE WHEN recommended = 1 OR user_id = ? THEN score ELSE NULL END AS score, CASE WHEN note_shared = 1 OR user_id = ? THEN note ELSE '' END AS note, recommended, created_at, updated_at, via, matched_by, note_shared, CASE WHEN user_id = ? THEN not_for_me ELSE 0 END AS not_for_me FROM rating_row WHERE item_id = ? AND (recommended = 1 OR user_id = ? OR (note_shared = 1 AND note <> '')) ORDER BY updated_at DESC",
+            viewerId,
             viewerId,
             viewerId,
             itemId,

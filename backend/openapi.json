@@ -2377,6 +2377,9 @@
                             "nullable": true,
                             "type": "string"
                           },
+                          "notForMe": {
+                            "type": "boolean"
+                          },
                           "note": {
                             "type": "string"
                           },
@@ -2412,6 +2415,7 @@
                           "createdAt",
                           "itemId",
                           "libraryId",
+                          "notForMe",
                           "note",
                           "noteShared",
                           "recommended",
@@ -3037,6 +3041,9 @@
                         "nullable": true,
                         "type": "integer"
                       },
+                      "notForMe": {
+                        "type": "boolean"
+                      },
                       "percent": {
                         "type": "integer"
                       },
@@ -3052,6 +3059,9 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "notForMe": {
+                            "type": "boolean"
                           },
                           "rated": {
                             "type": "boolean"
@@ -3069,6 +3079,7 @@
                         },
                         "required": [
                           "name",
+                          "notForMe",
                           "rated",
                           "recommended",
                           "seriesId"
@@ -3087,6 +3098,7 @@
                       "libraryId",
                       "myNote",
                       "myNoteShared",
+                      "notForMe",
                       "percent",
                       "recommended",
                       "title"
@@ -3557,6 +3569,9 @@
                         "nullable": true,
                         "type": "string"
                       },
+                      "notForMe": {
+                        "type": "boolean"
+                      },
                       "note": {
                         "type": "string"
                       },
@@ -3592,6 +3607,7 @@
                       "createdAt",
                       "itemId",
                       "libraryId",
+                      "notForMe",
                       "note",
                       "noteShared",
                       "recommended",
@@ -3707,6 +3723,10 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "notForMe": {
+                    "nullable": true,
+                    "type": "boolean"
+                  },
                   "note": {
                     "nullable": true,
                     "type": "string"
@@ -3744,6 +3764,9 @@
                     "itemId": {
                       "type": "string"
                     },
+                    "notForMe": {
+                      "type": "boolean"
+                    },
                     "note": {
                       "type": "string"
                     },
@@ -3767,6 +3790,7 @@
                   "required": [
                     "createdAt",
                     "itemId",
+                    "notForMe",
                     "note",
                     "noteShared",
                     "recommended",
@@ -4020,6 +4044,9 @@
                         "nullable": true,
                         "type": "string"
                       },
+                      "notForMe": {
+                        "type": "boolean"
+                      },
                       "note": {
                         "type": "string"
                       },
@@ -4055,6 +4082,7 @@
                       "createdAt",
                       "itemId",
                       "libraryId",
+                      "notForMe",
                       "note",
                       "noteShared",
                       "recommended",
@@ -4201,6 +4229,9 @@
                       "name": {
                         "type": "string"
                       },
+                      "notForMe": {
+                        "type": "boolean"
+                      },
                       "note": {
                         "type": "string"
                       },
@@ -4237,6 +4268,7 @@
                       "createdAt",
                       "libraryId",
                       "name",
+                      "notForMe",
                       "note",
                       "noteShared",
                       "recommended",
@@ -4352,6 +4384,10 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "notForMe": {
+                    "nullable": true,
+                    "type": "boolean"
+                  },
                   "note": {
                     "nullable": true,
                     "type": "string"
@@ -4386,6 +4422,9 @@
                     "createdAt": {
                       "type": "integer"
                     },
+                    "notForMe": {
+                      "type": "boolean"
+                    },
                     "note": {
                       "type": "string"
                     },
@@ -4411,6 +4450,7 @@
                   },
                   "required": [
                     "createdAt",
+                    "notForMe",
                     "note",
                     "noteShared",
                     "recommended",
@@ -4537,6 +4577,9 @@
                           "name": {
                             "type": "string"
                           },
+                          "notForMe": {
+                            "type": "boolean"
+                          },
                           "note": {
                             "type": "string"
                           },
@@ -4573,6 +4616,7 @@
                           "createdAt",
                           "libraryId",
                           "name",
+                          "notForMe",
                           "note",
                           "noteShared",
                           "recommended",

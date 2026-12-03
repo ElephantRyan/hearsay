@@ -1,0 +1,6 @@
+use hearsay.ratings.rated;
+
+// Someone's list without the books the viewer marked not for me.
+rule picksWithout(rows: List<rated.RatingRow>, hidden: NotForMe) -> List<rated.RatingRow> {
+    return filter(r in rows): !hidden.itemIds.contains(r.itemId);
+}

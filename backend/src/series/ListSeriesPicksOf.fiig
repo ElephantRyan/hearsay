@@ -1,7 +1,13 @@
 use hearsay.accounts;
 
 // The series one person recommends, best first. Their own, they see with every
-// note; someone else's, with only the notes shared.
+// note; someone else's, with only the notes shared, and without the series I
+// marked not for me.
 workflow listSeriesPicksOf(me: accounts.Identity, userId: string) -> List<SeriesRatingRow> {
-    return seriesPicksOf(userId, userId == me.userId);
+    if (userId == me.userId) {
+        return seriesPicksOf(userId, true);
+    }
+
+    declined = mySeriesNotForMe(me.userId);
+    return filter(r in seriesPicksOf(userId, false)): !declined.contains(r.seriesId);
 }

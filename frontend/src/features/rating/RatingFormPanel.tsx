@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ThumbsDown } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import {
   useAccount,
@@ -21,7 +22,13 @@ interface Props {
   series?: boolean;
   /** The viewer's existing rating, if any; the form edits it. A recommendation may have no score. */
   existing?:
-    | { score?: number | null; note: string; recommended: boolean; noteShared: boolean }
+    | {
+        score?: number | null;
+        note: string;
+        recommended: boolean;
+        noteShared: boolean;
+        notForMe?: boolean;
+      }
     | undefined;
   onDone?: () => void;
 }
@@ -63,6 +70,20 @@ export function RatingFormPanel({ itemId, series = false, existing, onDone }: Pr
       { onSuccess: () => onDone?.() },
     ),
   );
+  // Not for me saves at once, with no score and no recommendation; a note written here goes with it.
+  const notForMe = () =>
+    rate.mutate(
+      {
+        itemId,
+        score: null,
+        note,
+        recommended: false,
+        noteShared: watch("noteShared"),
+        notForMe: true,
+      },
+      { onSuccess: () => onDone?.() },
+    );
+  const what = series ? "series" : "book";
 
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
@@ -115,13 +136,29 @@ export function RatingFormPanel({ itemId, series = false, existing, onDone }: Pr
         control={control}
         name="recommended"
         render={({ field }) => (
-          <RecommendToggle
-            checked={field.value}
-            onChange={field.onChange}
-            what={series ? "series" : "book"}
-          />
+          <RecommendToggle checked={field.value} onChange={field.onChange} what={what} />
         )}
       />
+
+      {existing?.notForMe ? (
+        <p className="flex items-center gap-2 rounded-lg border border-border bg-surface p-3 text-sm">
+          <ThumbsDown aria-hidden="true" className="h-4 w-4 shrink-0 text-muted" />
+          <span>
+            You marked this {what} not for you, so it stays out of your Rate tab and what others
+            recommend. Give it a score or recommend it to change that.
+          </span>
+        </p>
+      ) : (
+        <div className="flex items-center gap-3">
+          <Button variant="secondary" disabled={rate.isPending} onClick={notForMe}>
+            <ThumbsDown aria-hidden="true" className="h-4 w-4" />
+            Not for me
+          </Button>
+          <p className="text-sm text-muted">
+            No score. Only you see it; the {what} stops coming up for you.
+          </p>
+        </div>
+      )}
 
       {(rate.isError || remove.isError) && (
         <p role="alert" className="text-sm text-danger">

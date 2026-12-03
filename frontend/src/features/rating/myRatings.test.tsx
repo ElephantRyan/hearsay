@@ -29,6 +29,7 @@ function myRating(n: number, recommended: boolean): RatingRow {
     score: 7,
     note: `note ${n}`,
     noteShared: false,
+    notForMe: false,
     recommended,
     createdAt: 1795000000000,
     updatedAt: 1795000000000,
@@ -60,7 +61,14 @@ describe("the my-ratings screen", () => {
     expect(await screen.findByText("Shared with everyone")).toBeInTheDocument();
     expect(toggle).toHaveAttribute("aria-pressed", "true");
     expect(sent).toEqual([
-      { itemId: "it-1", score: 7, note: "note 1", recommended: true, noteShared: false },
+      {
+        itemId: "it-1",
+        score: 7,
+        note: "note 1",
+        recommended: true,
+        noteShared: false,
+        notForMe: false,
+      },
     ]);
   });
 
@@ -138,5 +146,17 @@ describe("removing a rating", () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(listed()).toEqual(["it-1", "it-2"]);
+  });
+
+  it("shows a not-for-me rating as such", async () => {
+    server.use(
+      signedIn,
+      http.get("/api/ratings/mine", () =>
+        HttpResponse.json([{ ...myRating(1, false), score: null, note: "", notForMe: true }]),
+      ),
+    );
+    mount("/me/ratings");
+
+    expect(await screen.findByText("Not for me")).toBeInTheDocument();
   });
 });

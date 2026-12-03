@@ -96,6 +96,7 @@ export function ItemPage() {
               note: mine.note,
               recommended: mine.recommended,
               noteShared: mine.noteShared,
+              notForMe: mine.notForMe,
             }
           }
         />

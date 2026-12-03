@@ -1876,6 +1876,7 @@ export interface operations {
                             itemId: string;
                             libraryId: string;
                             matchedBy?: string | null;
+                            notForMe: boolean;
                             note: string;
                             noteShared: boolean;
                             recommended: boolean;
@@ -2200,11 +2201,13 @@ export interface operations {
                         myNote: string;
                         myNoteShared: boolean;
                         myScore?: number | null;
+                        notForMe: boolean;
                         percent: number;
                         recommended: boolean;
                         series?: {
                             myScore?: number | null;
                             name: string;
+                            notForMe: boolean;
                             rated: boolean;
                             recommended: boolean;
                             sequence?: string | null;
@@ -2480,6 +2483,7 @@ export interface operations {
                         itemId: string;
                         libraryId: string;
                         matchedBy?: string | null;
+                        notForMe: boolean;
                         note: string;
                         noteShared: boolean;
                         recommended: boolean;
@@ -2514,6 +2518,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    notForMe?: boolean | null;
                     note?: string | null;
                     noteShared?: boolean | null;
                     recommended: boolean;
@@ -2530,6 +2535,7 @@ export interface operations {
                     "application/json": {
                         createdAt: number;
                         itemId: string;
+                        notForMe: boolean;
                         note: string;
                         noteShared: boolean;
                         recommended: boolean;
@@ -2720,6 +2726,7 @@ export interface operations {
                         itemId: string;
                         libraryId: string;
                         matchedBy?: string | null;
+                        notForMe: boolean;
                         note: string;
                         noteShared: boolean;
                         recommended: boolean;
@@ -2801,6 +2808,7 @@ export interface operations {
                         firstItemId?: string | null;
                         libraryId: string;
                         name: string;
+                        notForMe: boolean;
                         note: string;
                         noteShared: boolean;
                         recommended: boolean;
@@ -2835,6 +2843,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    notForMe?: boolean | null;
                     note?: string | null;
                     noteShared?: boolean | null;
                     recommended: boolean;
@@ -2850,6 +2859,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         createdAt: number;
+                        notForMe: boolean;
                         note: string;
                         noteShared: boolean;
                         recommended: boolean;
@@ -2977,6 +2987,7 @@ export interface operations {
                             firstItemId?: string | null;
                             libraryId: string;
                             name: string;
+                            notForMe: boolean;
                             note: string;
                             noteShared: boolean;
                             recommended: boolean;

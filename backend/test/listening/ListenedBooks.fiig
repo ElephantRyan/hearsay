@@ -63,13 +63,14 @@ test eachBookCarriesItsSeriesAndMyRatingOfIt {
                 createdAt: 1,
                 updatedAt: 1,
                 noteShared: false,
-                via: None
+                via: None,
+                notForMe: false
             )
         ]
     );
     listened = listenedBooks(started, found, [], context);
-    expect listened.at(0).series == ListenedSeries(seriesId: "hw", name: "He Who Fights With Monsters", sequence: "4", rated: false, myScore: None, recommended: false);
+    expect listened.at(0).series == ListenedSeries(seriesId: "hw", name: "He Who Fights With Monsters", sequence: "4", rated: false, myScore: None, recommended: false, notForMe: false);
     // Recommended without a score still counts as rated.
-    expect listened.at(1).series == ListenedSeries(seriesId: "dcc", name: "Dungeon Crawler Carl", sequence: "2", rated: true, myScore: None, recommended: true);
+    expect listened.at(1).series == ListenedSeries(seriesId: "dcc", name: "Dungeon Crawler Carl", sequence: "2", rated: true, myScore: None, recommended: true, notForMe: false);
     expect listened.at(2).series == None;
 }

@@ -1,10 +1,11 @@
 use hearsay.accounts;
 
+// The ranked list, without what I marked not for me.
 workflow listRecommendations(
     me: accounts.Identity,
     userId: string | None,
     libraryId: string | None,
     minScore: int | None)
         -> List<RecommendedBook> {
-    return recommendations(userId, libraryId, minScore);
+    return withoutNotForMe(recommendations(userId, libraryId, minScore), notForMeOf(me.userId));
 }

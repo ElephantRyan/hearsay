@@ -8,6 +8,7 @@ model SeriesRating {
     note: string;
     noteShared: bool;
     recommended: bool;
+    notForMe: bool;
     createdAt: int;
     updatedAt: int;
 }

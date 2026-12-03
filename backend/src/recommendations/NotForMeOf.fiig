@@ -1,0 +1,14 @@
+use hearsay.ratings.rated.RatedBooks;
+use hearsay.series.SeriesRatings;
+
+// What I marked not for me: those books, and those series and their books.
+activity notForMeOf(userId: string) -> NotForMe {
+    books = filter(r in RatedBooks.byUser(userId)): r.notForMe;
+    declined = filter(r in SeriesRatings.byUser(userId)): r.notForMe;
+    seriesIds = map(r in declined): r.seriesId;
+    inDeclined = filter(b in SeriesRatings.books()): seriesIds.contains(b.seriesId);
+    return NotForMe(
+        itemIds: (map(r in books): r.itemId).concat(map(b in inDeclined): b.itemId),
+        seriesIds: seriesIds
+    );
+}

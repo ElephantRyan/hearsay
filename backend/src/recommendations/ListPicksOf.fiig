@@ -2,11 +2,11 @@ use hearsay.accounts;
 use hearsay.ratings.rated;
 
 // One person's list. Their own, they see with every note; someone else's, with
-// only the notes its writer shared.
+// only the notes its writer shared, and without what I marked not for me.
 workflow listPicksOf(me: accounts.Identity, userId: string) -> List<rated.RatingRow> {
     if (userId == me.userId) {
         return myPicks(userId);
     }
 
-    return picksOf(userId);
+    return picksWithout(picksOf(userId), notForMeOf(me.userId));
 }

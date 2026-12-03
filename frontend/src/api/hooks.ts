@@ -163,6 +163,8 @@ export interface RatingDraft {
   recommended: boolean;
   /** Whether others may see the note; it is the writer's own otherwise. */
   noteShared: boolean;
+  /** I wouldn't recommend it, with no score; left out, any save clears it. */
+  notForMe?: boolean;
 }
 
 /** Everything a changed rating can change: lists, averages, rankings. */
@@ -200,6 +202,7 @@ export function useRateItem() {
             note: draft.note,
             recommended: draft.recommended,
             noteShared: draft.noteShared,
+            notForMe: draft.notForMe ?? false,
           },
         }),
       ),
@@ -218,6 +221,7 @@ export function useRateItem() {
                   note: draft.note,
                   recommended: draft.recommended,
                   noteShared: draft.noteShared,
+                  notForMe: draft.notForMe ?? false,
                 }
               : row,
           ),
@@ -585,6 +589,7 @@ export function useRateSeries() {
             note: draft.note,
             recommended: draft.recommended,
             noteShared: draft.noteShared,
+            notForMe: draft.notForMe ?? false,
           },
         }),
       ),

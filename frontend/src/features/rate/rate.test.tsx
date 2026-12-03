@@ -28,6 +28,7 @@ function listened(n: number, over: Partial<ListenedBook> = {}): ListenedBook {
     recommended: false,
     myNote: "",
     myNoteShared: false,
+    notForMe: false,
     series: null,
     ...over,
   };
@@ -76,7 +77,14 @@ describe("the Rate tab", () => {
     expect(await card("Book number 3")).toBeInTheDocument();
     expect(screen.getByText("40% through")).toBeInTheDocument();
     expect(saved).toEqual([
-      { itemId: "it-1", score: 8, note: "", recommended: false, noteShared: false },
+      {
+        itemId: "it-1",
+        score: 8,
+        note: "",
+        recommended: false,
+        noteShared: false,
+        notForMe: false,
+      },
     ]);
   });
 
@@ -118,8 +126,15 @@ describe("the Rate tab", () => {
 
     expect(await screen.findByText("All rated")).toBeInTheDocument();
     expect(saved).toEqual([
-      { itemId: "it-1", score: 9, note: "", recommended: true, noteShared: false },
-      { itemId: "it-2", score: 3, note: "", recommended: false, noteShared: false },
+      { itemId: "it-1", score: 9, note: "", recommended: true, noteShared: false, notForMe: false },
+      {
+        itemId: "it-2",
+        score: 3,
+        note: "",
+        recommended: false,
+        noteShared: false,
+        notForMe: false,
+      },
     ]);
   });
 
@@ -179,7 +194,14 @@ describe("the Rate tab", () => {
 
     expect(await card("Book number 2")).toBeInTheDocument();
     expect(saved).toEqual([
-      { itemId: "it-1", score: null, note: "", recommended: true, noteShared: false },
+      {
+        itemId: "it-1",
+        score: null,
+        note: "",
+        recommended: true,
+        noteShared: false,
+        notForMe: false,
+      },
     ]);
   });
 
@@ -215,8 +237,15 @@ describe("the Rate tab", () => {
 
     expect(await screen.findByText("That's every one without a score")).toBeInTheDocument();
     expect(saved).toEqual([
-      { itemId: "it-2", score: 6, note: "", recommended: false, noteShared: false },
-      { itemId: "it-1", score: 8, note: "", recommended: true, noteShared: false },
+      {
+        itemId: "it-2",
+        score: 6,
+        note: "",
+        recommended: false,
+        noteShared: false,
+        notForMe: false,
+      },
+      { itemId: "it-1", score: 8, note: "", recommended: true, noteShared: false, notForMe: false },
     ]);
   });
 
@@ -235,7 +264,14 @@ describe("the Rate tab", () => {
 
     await waitFor(() => expect(saved).toHaveLength(1));
     expect(saved).toEqual([
-      { itemId: "it-1", score: 9, note: "Great narrator", recommended: true, noteShared: true },
+      {
+        itemId: "it-1",
+        score: 9,
+        note: "Great narrator",
+        recommended: true,
+        noteShared: true,
+        notForMe: false,
+      },
     ]);
   });
 
@@ -267,6 +303,7 @@ const hwfwm = {
   seriesId: "s-hw",
   name: "He Who Fights With Monsters",
   rated: false,
+  notForMe: false,
   myScore: null,
   recommended: false,
 };
@@ -302,6 +339,7 @@ describe("the Rate tab and series", () => {
           name: "Dungeon Crawler Carl",
           sequence: "2",
           rated: true,
+          notForMe: false,
           myScore: 9,
           recommended: true,
         },
@@ -372,8 +410,39 @@ describe("the Rate tab and series", () => {
     await userEvent.click(screen.getByRole("button", { name: "Submit" }));
     await waitFor(() =>
       expect(saved).toEqual([
-        { seriesId: "s-hw", score: null, note: "", recommended: true, noteShared: false },
+        {
+          seriesId: "s-hw",
+          score: null,
+          note: "",
+          recommended: true,
+          noteShared: false,
+          notForMe: false,
+        },
       ]),
     );
+  });
+
+  it("marks a book not for me with no score, and never queues one marked so", async () => {
+    const saved = serve([listened(1), listened(2, { notForMe: true }), listened(3)]);
+    mount("/rate");
+
+    expect(await card("Book number 1")).toBeInTheDocument();
+    expect(screen.getByText("2 books to go")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Not for me" }));
+
+    expect(await card("Book number 3")).toBeInTheDocument();
+    expect(saved).toEqual([
+      {
+        itemId: "it-1",
+        score: null,
+        note: "",
+        recommended: false,
+        noteShared: false,
+        notForMe: true,
+      },
+    ]);
+    // once a star is picked, the card submits instead
+    pickScore(6);
+    expect(screen.queryByRole("button", { name: "Not for me" })).not.toBeInTheDocument();
   });
 });

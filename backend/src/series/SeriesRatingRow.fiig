@@ -2,7 +2,8 @@
 // series_rating_row view returns it: the series' name, author line, how many
 // books, and book 1 (whose cover stands for it). A note read for anyone but its
 // writer is blank unless noteShared (SeriesRatings). via is the linked server a
-// rating came from, None for this server's own.
+// rating came from, None for this server's own. notForMe is false for anyone
+// but its writer.
 model SeriesRatingRow {
     userId: string;
     username: string;
@@ -18,5 +19,6 @@ model SeriesRatingRow {
     createdAt: int;
     updatedAt: int;
     noteShared: bool;
+    notForMe: bool;
     via: string | None;
 }

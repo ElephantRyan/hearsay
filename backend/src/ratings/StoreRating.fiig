@@ -17,6 +17,7 @@ activity storeRating(user: accounts.Identity, book: catalog.Book, checked: Check
         note: checked.note,
         noteShared: checked.noteShared,
         recommended: checked.recommended,
+        notForMe: checked.notForMe,
         createdAt: now,
         updatedAt: now
     );

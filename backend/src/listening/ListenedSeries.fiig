@@ -1,6 +1,6 @@
 // The series a book I have listened to is in, with its number there, and my
 // rating of the series as a whole: rated is true once I have a rating of it
-// (a score, a recommendation, or both).
+// (a score, a recommendation, both, or not for me).
 model ListenedSeries {
     seriesId: string;
     name: string;
@@ -8,4 +8,5 @@ model ListenedSeries {
     rated: bool;
     myScore: int | None;
     recommended: bool;
+    notForMe: bool;
 }

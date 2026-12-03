@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Check, Library, SkipForward } from "lucide-react";
+import { Check, Library, SkipForward, ThumbsDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useAccount, useMyListening, useRateItem, useRateSeries, useSeries } from "../../api/hooks";
 import type { ListenedBook } from "../../api/types";
@@ -27,7 +27,7 @@ type Pile = "unrated" | "unscored";
 /** A pile in queue order: the server sends most recent first, and finished books lead. */
 function queueOf(books: ListenedBook[], pile: Pile): string[] {
   const chosen = books.filter(
-    (book) => book.myScore == null && book.recommended === (pile === "unscored"),
+    (book) => book.myScore == null && !book.notForMe && book.recommended === (pile === "unscored"),
   );
   return [
     ...chosen.filter((book) => book.finished),
@@ -229,6 +229,20 @@ function RateCard({ book, onSkip, onRated }: CardProps) {
     );
   }
 
+  function notForMe() {
+    rate.mutate(
+      {
+        itemId: book.itemId,
+        score: null,
+        note: book.myNote,
+        recommended: false,
+        noteShared: book.myNoteShared,
+        notForMe: true,
+      },
+      { onSuccess: onRated },
+    );
+  }
+
   return (
     <article
       aria-label={book.title}
@@ -308,14 +322,28 @@ function RateCard({ book, onSkip, onRated }: CardProps) {
             </Button>
           )}
         </div>
+        {!submits && <NotForMeButton onClick={notForMe} disabled={rate.isPending} />}
       </div>
     </article>
+  );
+}
+
+/** Not for me, under a Rate card: saves with no score and moves on, for good. */
+function NotForMeButton({ onClick, disabled }: { onClick: () => void; disabled: boolean }) {
+  return (
+    <div className="text-center">
+      <Button variant="ghost" onClick={onClick} disabled={disabled}>
+        <ThumbsDown aria-hidden="true" className="h-4 w-4" />
+        Not for me
+      </Button>
+    </div>
   );
 }
 
 /** How my rating of a series reads: its score, that I recommend it, or both. */
 function seriesRatingText(series: ListenedSeries): string {
   if (!series.rated) return "Series not rated yet";
+  if (series.notForMe) return "You marked the series not for you";
   if (series.myScore != null)
     return `You gave the series ${series.myScore}/10${series.recommended ? " and recommend it" : ""}`;
   return "You recommend the series";
@@ -490,6 +518,17 @@ function SeriesRateCard({ series, onSkip }: { series: StartedSeries; onSkip: () 
     });
   }
 
+  function notForMe() {
+    rate.mutate({
+      itemId: series.seriesId,
+      score: null,
+      note: "",
+      recommended: false,
+      noteShared: false,
+      notForMe: true,
+    });
+  }
+
   return (
     <article
       aria-label={series.name}
@@ -556,6 +595,7 @@ function SeriesRateCard({ series, onSkip }: { series: StartedSeries; onSkip: () 
             </Button>
           )}
         </div>
+        {!submits && <NotForMeButton onClick={notForMe} disabled={rate.isPending} />}
       </div>
     </article>
   );

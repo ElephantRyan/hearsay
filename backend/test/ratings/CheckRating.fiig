@@ -15,7 +15,7 @@ test scoreOutOfRangeIsRefused {
     expect checkRating("a", high) is Err(_);
     ok = RatingInput(score: 10, note: None, recommended: true);
     expect checkRating("a", ok) is Ok(checked);
-    expect checked == CheckedRating(itemId: "a", score: 10, note: "", recommended: true, noteShared: false);
+    expect checked == CheckedRating(itemId: "a", score: 10, note: "", recommended: true, noteShared: false, notForMe: false);
 }
 
 test aBlankItemIsRefused {
@@ -28,7 +28,7 @@ test aBlankItemIsRefused {
 test aRecommendationNeedsNoScore {
     justRecommended = RatingInput(score: None, note: None, recommended: true);
     expect checkRating("a", justRecommended) is Ok(checked);
-    expect checked == CheckedRating(itemId: "a", score: None, note: "", recommended: true, noteShared: false);
+    expect checked == CheckedRating(itemId: "a", score: None, note: "", recommended: true, noteShared: false, notForMe: false);
     // a note alone is fine; nothing at all is not
     justANote = RatingInput(score: None, note: "liked it", recommended: false);
     expect checkRating("a", justANote) is Ok(noted);
@@ -37,4 +37,16 @@ test aRecommendationNeedsNoScore {
     nothing = RatingInput(score: None, note: "   ", recommended: false);
     expect checkRating("a", nothing) is Err(RatingError.Invalid(field, _));
     expect field == "score";
+}
+
+// Not for me is a rating with no score that isn't a recommendation.
+test notForMeTakesNoScoreAndNoRecommendation {
+    expect checkRating("a", RatingInput(score: None, note: None, recommended: false, notForMe: true)) is Ok(checked);
+    expect checked.notForMe;
+    expect checked.score == None;
+    expect checkRating("a", RatingInput(score: 3, note: None, recommended: false, notForMe: true)) is Err(RatingError.Invalid("score", _));
+    expect checkRating("a", RatingInput(score: None, note: None, recommended: true, notForMe: true)) is Err(RatingError.Invalid("recommended", _));
+    // a note may go with it
+    expect checkRating("a", RatingInput(score: None, note: "stopped at chapter 3", recommended: false, notForMe: true)) is Ok(noted);
+    expect noted.note == "stopped at chapter 3";
 }

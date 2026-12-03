@@ -1,4 +1,5 @@
 // A book I have started or finished in ABS, with my rating of it if I have one
+// (notForMe when I said I wouldn't recommend it, with no score)
 // (my note and whether it's shared, so a new score can keep them), and the
 // series it is in, if any, with my rating of that series.
 // `percent` is 0 to 100; `lastListenedAt` is milliseconds since the epoch.
@@ -14,5 +15,6 @@ model ListenedBook {
     recommended: bool;
     myNote: string;
     myNoteShared: bool;
+    notForMe: bool;
     series: ListenedSeries | None;
 }

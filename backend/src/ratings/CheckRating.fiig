@@ -2,14 +2,23 @@
 // rating is refused without a round trip to Audiobookshelf.
 rule checkRating(itemId: string, input: RatingInput) -> Result<CheckedRating, RatingError> {
     note = input.note ?? "";
+    notForMe = input.notForMe ?? false;
+    if (notForMe && input.recommended) {
+        return Err(RatingError.Invalid("recommended", "can't be true when it's not for you"));
+    }
+
+    if (notForMe && input.score != None) {
+        return Err(RatingError.Invalid("score", "is left out when it's not for you"));
+    }
+
     match (input.score) {
         None -> {
             // A note alone is a private line about the book; with nothing at all there's nothing to save.
-            if (!input.recommended && note.isBlank()) {
+            if (!input.recommended && !notForMe && note.isBlank()) {
                 return Err(
                     RatingError.Invalid(
                         "score",
-                        "is needed unless the book is recommended or has a note"
+                        "is needed unless the book is recommended, not for you, or has a note"
                     )
                 );
             }
@@ -36,7 +45,8 @@ rule checkRating(itemId: string, input: RatingInput) -> Result<CheckedRating, Ra
             score: input.score,
             note: note,
             noteShared: input.noteShared ?? false,
-            recommended: input.recommended
+            recommended: input.recommended,
+            notForMe: notForMe
         )
     );
 }

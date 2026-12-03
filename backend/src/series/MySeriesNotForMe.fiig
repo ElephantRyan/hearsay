@@ -1,0 +1,5 @@
+// The series I marked not for me.
+activity mySeriesNotForMe(userId: string) -> List<string> {
+    declined = filter(r in SeriesRatings.byUser(userId)): r.notForMe;
+    return map(r in declined): r.seriesId;
+}

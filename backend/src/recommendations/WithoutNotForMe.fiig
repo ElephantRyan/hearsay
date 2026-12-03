@@ -1,0 +1,14 @@
+// The ranked list without what the viewer marked not for me: a series entry by
+// its series, a book by the book (so a book in a series I declined goes too).
+rule withoutNotForMe(books: List<RecommendedBook>, hidden: NotForMe) -> List<RecommendedBook> {
+    return filter(b in books): shown(b, hidden);
+}
+
+private {
+    shown(book: RecommendedBook, hidden: NotForMe) -> bool {
+        return match (book.seriesId) {
+            None -> !hidden.itemIds.contains(book.itemId),
+            seriesId -> !hidden.seriesIds.contains(seriesId)
+        }
+    }
+}

@@ -21,6 +21,7 @@ activity storeSeriesRating(
         note: checked.note,
         noteShared: checked.noteShared,
         recommended: checked.recommended,
+        notForMe: checked.notForMe,
         createdAt: now,
         updatedAt: now
     );

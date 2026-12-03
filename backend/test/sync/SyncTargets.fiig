@@ -16,7 +16,8 @@ test syncTargetsAreSelfUnlessAdmin {
             recommended: true,
             createdAt: 1,
             updatedAt: 1,
-            noteShared: false
+            noteShared: false,
+            notForMe: false
         ),
         rated.RatingRow(
             userId: "u2",
@@ -30,7 +31,8 @@ test syncTargetsAreSelfUnlessAdmin {
             recommended: false,
             createdAt: 1,
             updatedAt: 1,
-            noteShared: false
+            noteShared: false,
+            notForMe: false
         )
     ];
     states = [

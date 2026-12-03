@@ -58,6 +58,7 @@ rule listenedBooks(
                         recommended: recommendedOf(rating),
                         myNote: noteOf(rating),
                         myNoteShared: noteSharedOf(rating),
+                        notForMe: notForMeOf(rating),
                         series: listenedSeriesOf(seriesOf.atOrNone(book.itemId), mySeries)
                     )
                 );
@@ -81,7 +82,8 @@ private {
                     sequence: found.sequence,
                     rated: rating != None,
                     myScore: seriesScoreOf(rating),
-                    recommended: seriesRecommendedOf(rating)
+                    recommended: seriesRecommendedOf(rating),
+                    notForMe: seriesNotForMeOf(rating)
                 );
             }
         }
@@ -98,6 +100,20 @@ private {
         return match (rating) {
             None -> false,
             row -> row.recommended
+        }
+    }
+
+    seriesNotForMeOf(rating: series.SeriesRatingRow | None) -> bool {
+        return match (rating) {
+            None -> false,
+            row -> row.notForMe
+        }
+    }
+
+    notForMeOf(rating: rated.RatingRow | None) -> bool {
+        return match (rating) {
+            None -> false,
+            row -> row.notForMe
         }
     }
 

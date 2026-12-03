@@ -1,10 +1,12 @@
 // The body of PUT /ratings/{itemId}. The item comes from the path and the
 // user from the session, never from the body. score may be left out when
-// the book is recommended or has a note. The note stays private unless noteShared is
-// true.
+// the book is recommended, not for me, or has a note. The note stays private
+// unless noteShared is true. notForMe says I wouldn't recommend it, with no
+// score: it leaves my Rate tab and my view of others' recommendations.
 model RatingInput {
     score: int | None;
     note: string | None;
     noteShared: bool | None;
     recommended: bool;
+    notForMe: bool | None;
 }

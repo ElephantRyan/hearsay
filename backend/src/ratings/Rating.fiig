@@ -1,6 +1,7 @@
 // One user's rating of one ABS library item. Times are Unix milliseconds. A
 // recommendation, or a rating that is only a note, may go without a score.
-// The note is the writer's own unless noteShared.
+// The note is the writer's own unless noteShared. notForMe is a rating with
+// no score that says I wouldn't recommend it.
 model Rating {
     userId: string;
     itemId: string;
@@ -8,6 +9,7 @@ model Rating {
     note: string;
     noteShared: bool;
     recommended: bool;
+    notForMe: bool;
     createdAt: int;
     updatedAt: int;
 }

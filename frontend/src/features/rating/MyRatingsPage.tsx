@@ -108,7 +108,11 @@ function MyRating({ row }: { row: RatingRow }) {
       meta={
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            {shared || row.score != null ? (
+            {row.notForMe ? (
+              <span className="rounded-full bg-surface-2 px-2.5 py-1 text-sm text-muted">
+                Not for me
+              </span>
+            ) : shared || row.score != null ? (
               <RatingBadge score={row.score} />
             ) : (
               <span className="rounded-full bg-surface-2 px-2.5 py-1 text-sm text-muted">
