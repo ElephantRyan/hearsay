@@ -13,14 +13,6 @@ capability AbsMembers {
         return sessionOfLoginReply(reply.body);
     }
 
-    gateway me(url: string, accessToken: string) -> Result<AbsUser, absclient.AbsError>
-            requires HttpClient {
-        reply = absclient.absReply(HttpClient.send(absclient.absGet(url, "/api/me", accessToken)))?;
-        user: AbsUser = mapErr(e in json.decode(reply.body)):
-                absclient.AbsError.Unreadable(failure: e)?;
-        return Ok(user);
-    }
-
     // Who this server's own token belongs to: the admin screen's check that the token works.
     gateway meAsService() -> Result<AbsUser, absclient.AbsError> requires HttpClient {
         abs = absclient.targetOf(Abs.url, AbsService.token)?;

@@ -134,7 +134,7 @@ test absRefusesHostileIdsWithoutCallingAbs {
     expect AbsCatalog.itemAsService("../../api/users") is Err(absclient.AbsError.NotFound);
     expect AbsCatalog.itemAsService("a/b") is Err(absclient.AbsError.NotFound);
     expect AbsCatalog.itemAsService("") is Err(absclient.AbsError.NotFound);
-    expect AbsCatalog.item("https://abs.test", "tok", "x?y=1") is Err(absclient.AbsError.NotFound);
+    expect AbsCatalog.itemAsService("x?y=1") is Err(absclient.AbsError.NotFound);
     expect AbsCatalog.pageAsService("../users", 0, 10, BookOrder.TitleAscending, BookScope.All) is Err(absclient.AbsError.NotFound);
     expect AbsCatalog.searchAsService("lib/../x", "q", 10) is Err(absclient.AbsError.NotFound);
     expect calls(HttpClient.send) == 0;
@@ -143,6 +143,14 @@ test absRefusesHostileIdsWithoutCallingAbs {
 // Trimmed from a real GET /api/items/{id} reply: a null subtitle and members
 // this app doesn't read.
 test absItemBecomesABook {
+    fake AbsService {
+        token: "tok";
+    }
+
+    fake Abs {
+        url: "https://abs.test";
+    }
+
     fake HttpClient {
         gateway send(request: http.Request) -> Result<http.Reply, http.HttpError> {
             expect request.url == "https://abs.test/api/items/it-1";
@@ -158,12 +166,20 @@ test absItemBecomesABook {
         }
     }
 
-    expect AbsCatalog.item("https://abs.test", "tok", "it-1") is Ok(book);
+    expect AbsCatalog.itemAsService("it-1") is Ok(book);
     expect book == Book(itemId: "it-1", libraryId: "lib-1", title: "After the Rabbit", authors: "Nelson Chereta", series: []);
 }
 
 // A refusal is a value, not a fault: a missing book, a reply that isn't JSON.
 test absCatalogRefusalsAreValues {
+    fake AbsService {
+        token: "tok";
+    }
+
+    fake Abs {
+        url: "https://abs.test";
+    }
+
     fake HttpClient {
         gateway send(request: http.Request) -> Result<http.Reply, http.HttpError> {
             if (request.url == "https://abs.test/login") {
@@ -190,8 +206,8 @@ test absCatalogRefusalsAreValues {
         }
     }
 
-    expect AbsCatalog.item("https://abs.test", "tok", "gone") is Err(absclient.AbsError.NotFound);
-    expect AbsCatalog.item("https://abs.test", "tok", "odd") is Err(absclient.AbsError.Unreadable(_));
+    expect AbsCatalog.itemAsService("gone") is Err(absclient.AbsError.NotFound);
+    expect AbsCatalog.itemAsService("odd") is Err(absclient.AbsError.Unreadable(_));
 }
 
 // Many books in one POST /api/items/batch/get, which reads. ABS leaves out ids it
